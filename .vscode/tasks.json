@@ -1,0 +1,27 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["build", "${workspaceFolder}/CocoPilot.csproj"],
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "publish linux-x64",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["publish", "${workspaceFolder}/CocoPilot.csproj", "-c", "Release", "-r", "linux-x64", "-o", "${workspaceFolder}/publish/linux"],
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "publish win-x64",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["publish", "${workspaceFolder}/CocoPilot.csproj", "-c", "Release", "-r", "win-x64", "-o", "${workspaceFolder}/publish/windows"],
+      "problemMatcher": "$msCompile"
+    }
+  ]
+}
