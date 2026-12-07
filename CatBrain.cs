@@ -34,7 +34,7 @@ public sealed class CatBrain : IDisposable
     private readonly AnimationPlayer _player;
     private readonly Options _options;
     private readonly Random _random = new();
-    private readonly PointerTracker _pointer = new();
+    private readonly PointerTracker _pointer;
 
     private CancellationTokenSource? _sceneCts;
     private CancellationTokenSource _wakeCts = new();
@@ -55,6 +55,7 @@ public sealed class CatBrain : IDisposable
         _window = window;
         _player = player;
         _options = options;
+        _pointer = new PointerTracker(() => Scaling);
 
         _window.Sprite.PointerEntered += OnPointerEntered;
         _window.Sprite.PointerExited += OnPointerExited;
