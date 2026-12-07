@@ -20,5 +20,6 @@ internal static class Program
         AppBuilder.Configure<App>()
             .UsePlatformDetect()
             .With(new X11PlatformOptions { WmClass = "CocoPilot" })
+            .With(new MacOSPlatformOptions { ShowInDock = false })   // lives in the menu bar only
             .LogToTrace(); // Avalonia warnings and errors only
 }

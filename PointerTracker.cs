@@ -5,7 +5,7 @@ namespace CocoPilot;
 
 /// <summary>
 /// Reads the global mouse position in physical screen pixels.
-/// Windows: GetCursorPos. KDE Plasma (Wayland): a small KWin script, see
+/// Windows: GetCursorPos. macOS: CoreGraphics (points × screen scaling). KDE Plasma (Wayland): a small KWin script, see
 /// <see cref="KWinPointerSource"/>. Otherwise XQueryPointer (X11 / XWayland).
 /// Under other Wayland desktops XWayland only learns the position while the mouse is
 /// over an X11 window, so the value can stay stale – callers should treat
@@ -17,6 +17,10 @@ public sealed class PointerTracker : IDisposable
     private ulong _root;
     private bool _failed;
     private KWinPointerSource? _kwin;
+    private readonly Func<double> _scaling;
+
+    /// <param name="scaling">Screen scaling; macOS reports the mouse in points, not pixels.</param>
+    public PointerTracker(Func<double>? scaling = null) => _scaling = scaling ?? (() => 1.0);
 
     /// <summary>Starts the KWin helper when running on KDE Wayland.</summary>
     public void Start()
@@ -35,6 +39,22 @@ public sealed class PointerTracker : IDisposable
             if (OperatingSystem.IsWindows())
             {
                 return GetCursorPos(out var p) ? new PixelPoint(p.X, p.Y) : null;
+            }
+
+            if (OperatingSystem.IsMacOS())
+            {
+                var ev = CGEventCreate(IntPtr.Zero);
+                if (ev == IntPtr.Zero) return null;
+                try
+                {
+                    var p = CGEventGetLocation(ev);
+                    var scale = _scaling();
+                    return new PixelPoint((int)Math.Round(p.X * scale), (int)Math.Round(p.Y * scale));
+                }
+                finally
+                {
+                    CFRelease(ev);
+                }
             }
 
             if (OperatingSystem.IsLinux())
@@ -86,6 +106,28 @@ public sealed class PointerTracker : IDisposable
     [DllImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool GetCursorPos(out Win32Point point);
+
+    // ------------------------------------------------------------------ macOS
+
+    private const string CoreGraphics = "/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics";
+    private const string CoreFoundation = "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation";
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct CGPoint
+    {
+        public double X;
+        public double Y;
+    }
+
+    [DllImport(CoreGraphics)]
+    private static extern IntPtr CGEventCreate(IntPtr source);
+
+    // Global display coordinates, origin top-left of the main screen (same as Avalonia).
+    [DllImport(CoreGraphics)]
+    private static extern CGPoint CGEventGetLocation(IntPtr cgEvent);
+
+    [DllImport(CoreFoundation)]
+    private static extern void CFRelease(IntPtr cf);
 
     // ------------------------------------------------------------------ X11
 

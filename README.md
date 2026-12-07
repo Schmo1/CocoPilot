@@ -4,28 +4,87 @@ Coco wohnt auf deinem Desktop: Sie schaut ab und zu über die Taskleiste, läuft
 putzt sich, schläft ein, reagiert auf die Maus, jagt sie ab und zu ein paar Sekunden lang
 und spielt mit einem Wollknäuel. Was sie tut, hängt von der Tageszeit ab.
 
-## Starten
+## Installieren
 
-### Fedora Linux
+CocoPilot läuft unter **Linux, Windows und macOS**. Installiert wird immer nur für deinen
+Benutzer, Administrator- bzw. Root-Rechte brauchst du nicht.
+
+### 1. .NET SDK 10 installieren (einmalig)
+
+| System | Befehl |
+|---|---|
+| Fedora | `sudo dnf install dotnet-sdk-10.0` |
+| Ubuntu / Debian | `sudo apt install dotnet-sdk-10.0` (sonst: [Microsoft-Anleitung](https://learn.microsoft.com/dotnet/core/install/linux)) |
+| Arch | `sudo pacman -S dotnet-sdk` |
+| Windows | `winget install Microsoft.DotNet.SDK.10` (danach ein neues Terminal öffnen) |
+| macOS | `brew install --cask dotnet-sdk` oder Installer von [dotnet.microsoft.com](https://dotnet.microsoft.com/download) |
+
+Prüfen: `dotnet --version` zeigt `10.x`.
+
+### 2. CocoPilot herunterladen
 
 ```bash
-sudo dnf install dotnet-sdk-10.0
+git clone https://github.com/Schmo1/CocoPilot.git
 cd CocoPilot
-dotnet run
 ```
 
-### Windows
+Ohne Git: auf GitHub **Code → Download ZIP**, entpacken und im Terminal in den Ordner wechseln.
+
+### 3. Installieren
+
+#### Linux
+
+```bash
+./install.sh                  # mit Autostart
+./install.sh --no-autostart   # ohne Autostart
+./install.sh --uninstall      # wieder entfernen
+```
+
+- Programm: `~/.local/opt/cocopilot/CocoPilot`
+- Startmenü-Eintrag „CocoPilot“ (unter „Spiele“), Terminal-Befehl `cocopilot`
+- Autostart: `~/.config/autostart/cocopilot.desktop`
+
+#### Windows
+
+In PowerShell im CocoPilot-Ordner:
 
 ```powershell
-winget install Microsoft.DotNet.SDK.10
-cd CocoPilot
+powershell -ExecutionPolicy Bypass -File install.ps1                # mit Autostart
+powershell -ExecutionPolicy Bypass -File install.ps1 -NoAutostart   # ohne Autostart
+powershell -ExecutionPolicy Bypass -File install.ps1 -Uninstall     # wieder entfernen
+```
+
+- Programm: `%LOCALAPPDATA%\Programs\CocoPilot\CocoPilot.exe`
+- Startmenü-Eintrag „CocoPilot“
+- Autostart: Verknüpfung im Autostart-Ordner (`Win + R` → `shell:startup`)
+
+#### macOS
+
+```bash
+./install-macos.sh                  # mit Autostart
+./install-macos.sh --no-autostart   # ohne Autostart
+./install-macos.sh --uninstall      # wieder entfernen
+```
+
+- Programm: `~/Applications/CocoPilot.app` (Apple Silicon und Intel werden automatisch erkannt)
+- Starten: `open ~/Applications/CocoPilot.app` oder im Finder/Launchpad
+- Autostart: `~/Library/LaunchAgents/cocopilot.plist`
+
+Nach Änderungen am Code einfach das Installationsskript noch einmal ausführen.
+Nach etwa **3 Sekunden** taucht Coco zum ersten Mal auf. Danach kommt sie alle 10–25 Minuten
+(morgens etwas öfter, nachts seltener). Gesteuert wird sie über das Katzen-Icon im
+Infobereich (Windows), in der Systemleiste (Linux) bzw. in der Menüleiste (macOS).
+
+### Nur ausprobieren, ohne Installation
+
+```bash
 dotnet run
 ```
 
-Nach etwa **3 Sekunden** taucht Coco zum ersten Mal auf. Danach kommt sie alle 10–25 Minuten
-(morgens etwas öfter, nachts seltener).
-
 ### Optionen
+
+Die Optionen funktionieren mit `dotnet run -- …` und genauso mit dem installierten Programm
+(z. B. `cocopilot --pause 20-40`).
 
 ```bash
 dotnet run -- --demo          # Coco kommt alle 5–15 Sekunden (zum Testen)
@@ -68,23 +127,12 @@ Den Ordner öffnen (`code .`). Die Erweiterung **C# Dev Kit** wird vorgeschlagen
 Mausjagd und Wollknäuel teilen sich eine Pause: Von selbst wird höchstens alle 8 Minuten gespielt
 (über das Menü jederzeit).
 
-## Installieren (Linux)
-
-```bash
-./install.sh                  # installiert für deinen Benutzer, mit Autostart
-./install.sh --no-autostart   # ohne Autostart
-./install.sh --uninstall      # wieder entfernen
-```
-
-Das Programm landet in `~/.local/opt/cocopilot`, dazu ein Startmenü-Eintrag (unter „Spiele“)
-und optional ein Autostart-Eintrag. Root-Rechte sind nicht nötig.
-Nach Änderungen am Code einfach `./install.sh` erneut ausführen.
-
 ## Als fertiges Programm veröffentlichen
 
 ```bash
 dotnet publish CocoPilot.csproj -c Release -r linux-x64 -o publish/linux
 dotnet publish CocoPilot.csproj -c Release -r win-x64   -o publish/windows
+dotnet publish CocoPilot.csproj -c Release -r osx-arm64 -o publish/macos   # Intel-Mac: osx-x64
 ```
 
 Sobald eine Runtime (`-r`) angegeben ist, setzt die `.csproj` automatisch `SelfContained`,
@@ -114,6 +162,24 @@ Die `.csproj` explizit angeben, sonst nimmt `dotnet publish` die `.slnx`, und `-
 - Wird die Taskleiste nicht erkannt (Coco sitzt am Bildschirmrand statt darauf),
   gib die Höhe mit `--taskbar <Pixel>` an.
 
+## Hinweise für Windows
+
+- Coco sitzt auf der Taskleiste (erkannt über `WorkingArea`). Steht die Taskleiste seitlich
+  oder oben, sitzt Coco am unteren Bildschirmrand.
+- Das Tray-Icon landet oft im ausgeblendeten Bereich (Pfeil `^` neben der Uhr). Dort kannst du es
+  auf die Taskleiste ziehen.
+- Windows Defender SmartScreen meldet sich nicht, weil du das Programm selbst baust.
+
+## Hinweise für macOS
+
+- Die „Taskleiste“ ist hier das **Dock**: Coco sitzt darauf. Ist das Dock ausgeblendet oder
+  seitlich, sitzt sie am unteren Bildschirmrand.
+- Coco hat **kein Dock-Symbol**. Sie wird über das Katzen-Icon in der Menüleiste gesteuert.
+- Ein selbst gebautes Programm wird von Gatekeeper nicht blockiert. Hast du eine fertige
+  `CocoPilot.app` von jemand anderem bekommen: Rechtsklick → **Öffnen**, oder
+  `xattr -dr com.apple.quarantine CocoPilot.app`.
+- Die Mausjagd liest nur die Mausposition. Dafür ist keine Bedienungshilfen-Freigabe nötig.
+
 ## Aufbau
 
 | Datei | Aufgabe |
@@ -122,13 +188,13 @@ Die `.csproj` explizit angeben, sonst nimmt `dotnet publish` die `.slnx`, und `-
 | `AnimationPlayer.cs` | spielt Animationen; Basis-Spur + Overlay (Schnurren, Miau) |
 | `CatBrain.cs` | Szenen (Vorbeischauen, Besuch, Nickerchen, Mausjagd, Wollknäuel) und Maus-Reaktionen |
 | `DayTime.cs` | Tageszeiten (Morgen, Tag, Abend, Nacht) |
-| `PointerTracker.cs` | globale Mausposition (Windows: GetCursorPos, Linux: XQueryPointer / KWin) |
+| `PointerTracker.cs` | globale Mausposition (Windows: GetCursorPos, macOS: CoreGraphics, Linux: XQueryPointer / KWin) |
 | `KWinPointerSource.cs` | Mausposition unter KDE Wayland über ein KWin-Skript und D-Bus |
 | `YarnBall.cs` | Wollknäuel: eigenes Fenster, Pixel-Grafik, Physik, Greifen & Werfen |
 | `CatWindow.cs` | transparentes, randloses Fenster, immer im Vordergrund |
 | `App.cs` | Start, Tray-Icon, Kontextmenü, sauberes Beenden |
-| `install.sh` | Installation für den aktuellen Benutzer (Linux) |
-| `Program.cs` | Einstiegspunkt, X11-Optionen, `--debug`-Ausgabe |
+| `install.sh` / `install.ps1` / `install-macos.sh` | Installation für den aktuellen Benutzer (Linux / Windows / macOS) |
+| `Program.cs` | Einstiegspunkt, X11- und macOS-Optionen, `--debug`-Ausgabe |
 
 Neue Verhalten kommen als weitere `…Scene`-Methode in `CatBrain` dazu.
 Neue Animationen entstehen mit dem Python-Generator aus dem Asset-Paket.

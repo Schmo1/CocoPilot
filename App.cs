@@ -37,11 +37,18 @@ public sealed class App : Application
 
             desktop.Exit += (_, _) => _brain.Dispose();   // removes the KWin helper script
             // On kill / logout: shut down cleanly so Exit (and the cleanup above) runs.
-            _sigterm = PosixSignalRegistration.Create(PosixSignal.SIGTERM, context =>
+            try
             {
-                context.Cancel = true;
-                Dispatcher.UIThread.Post(() => desktop.Shutdown());
-            });
+                _sigterm = PosixSignalRegistration.Create(PosixSignal.SIGTERM, context =>
+                {
+                    context.Cancel = true;
+                    Dispatcher.UIThread.Post(() => desktop.Shutdown());
+                });
+            }
+            catch (PlatformNotSupportedException)
+            {
+                // not available on this OS – nothing to clean up there anyway
+            }
             _ = _brain.RunAsync();
         }
 
