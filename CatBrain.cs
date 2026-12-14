@@ -181,7 +181,10 @@ public sealed class CatBrain : IDisposable
     /// <summary>Playing is fun once in a while – but not all the time.</summary>
     private bool CanPlay => DateTime.UtcNow - _lastPlay > PlayCooldown;
 
-    private bool CanChase => !_options.NoChase && CanPlay;
+    /// <summary>Whether Coco hunts the mouse on her own (menu switch; the menu item "Maus jagen" always works).</summary>
+    public bool ChaseEnabled { get; set; } = true;
+
+    private bool CanChase => ChaseEnabled && CanPlay;
 
     private TimeSpan PlayCooldown => _options.Demo
         ? TimeSpan.FromSeconds(20)
@@ -261,9 +264,13 @@ public sealed class CatBrain : IDisposable
             {
                 await _player.PlayAsync("look_around", 1, ct);
             }
-            else if (roll < 0.8)
+            else if (roll < 0.72)
             {
                 await _player.PlayAsync("groom", 1, ct);
+            }
+            else if (roll < 0.8)
+            {
+                await _player.PlayAsync("lick_butt", 1, ct);   // leg up, the full wash
             }
             else if (roll < 0.9 && CanChase && MouseIsNearby())
             {
@@ -294,7 +301,7 @@ public sealed class CatBrain : IDisposable
         await WalkInAsync(ct);
         await _player.PlayAsync("look_around", 1, ct);
         await ChaseMouseAsync(TimeSpan.FromSeconds(_random.Next(6, 11)), ct);
-        await _player.PlayAsync("groom", 1, ct);      // pretend nothing happened
+        await _player.PlayAsync(_random.Next(4) == 0 ? "lick_butt" : "groom", 1, ct);   // pretend nothing happened
         await WalkOutAsync(ct);
     }
 

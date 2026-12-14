@@ -418,6 +418,66 @@
           "durationMs": 600
         }
       ]
+    },
+    "lick_butt": {
+      "loop": false,
+      "frames": [
+        {
+          "x": 0,
+          "y": 624,
+          "durationMs": 220
+        },
+        {
+          "x": 48,
+          "y": 624,
+          "durationMs": 200
+        },
+        {
+          "x": 96,
+          "y": 624,
+          "durationMs": 200
+        },
+        {
+          "x": 48,
+          "y": 624,
+          "durationMs": 200
+        },
+        {
+          "x": 96,
+          "y": 624,
+          "durationMs": 200
+        },
+        {
+          "x": 48,
+          "y": 624,
+          "durationMs": 200
+        },
+        {
+          "x": 96,
+          "y": 624,
+          "durationMs": 200
+        },
+        {
+          "x": 48,
+          "y": 624,
+          "durationMs": 200
+        },
+        {
+          "x": 96,
+          "y": 624,
+          "durationMs": 260
+        },
+        {
+          "x": 144,
+          "y": 624,
+          "durationMs": 1400
+        },
+        {
+          "x": 0,
+          "y": 624,
+          "durationMs": 220
+        }
+      ]
     }
   }
 }

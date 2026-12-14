@@ -30,10 +30,14 @@ public sealed class App : Application
 
             var window = new CatWindow(options, atlas) { Icon = icon };
             var player = new AnimationPlayer(atlas, window.Sprite);
-            _brain = new CatBrain(window, player, options);
+            var settings = Settings.Load();
+            _brain = new CatBrain(window, player, options)
+            {
+                ChaseEnabled = settings.ChaseEnabled && !options.NoChase,
+            };
 
             window.Sprite.ContextMenu = BuildContextMenu(_brain, desktop);
-            SetupTrayIcon(_brain, desktop, icon);
+            SetupTrayIcon(_brain, settings, desktop, icon);
 
             desktop.Exit += (_, _) => _brain.Dispose();   // removes the KWin helper script
             // On kill / logout: shut down cleanly so Exit (and the cleanup above) runs.
@@ -72,7 +76,7 @@ public sealed class App : Application
         }
     }
 
-    private void SetupTrayIcon(CatBrain brain, IClassicDesktopStyleApplicationLifetime desktop, WindowIcon icon)
+    private void SetupTrayIcon(CatBrain brain, Settings settings, IClassicDesktopStyleApplicationLifetime desktop, WindowIcon icon)
     {
         var menu = new NativeMenu();
         AddItem("Coco vorbeischauen lassen", brain.ForcePeek);
@@ -81,6 +85,20 @@ public sealed class App : Application
         AddItem("Maus jagen", brain.ForceChase);
         AddItem("Wollknäuel werfen", brain.ForceYarn);
         menu.Items.Add(new NativeMenuItemSeparator());
+
+        var chase = new NativeMenuItem("Maus von selbst jagen")
+        {
+            ToggleType = NativeMenuItemToggleType.CheckBox,
+            IsChecked = brain.ChaseEnabled,
+        };
+        chase.Click += (_, _) =>
+        {
+            brain.ChaseEnabled = !brain.ChaseEnabled;
+            chase.IsChecked = brain.ChaseEnabled;
+            settings.ChaseEnabled = brain.ChaseEnabled;
+            settings.Save();
+        };
+        menu.Items.Add(chase);
 
         var pause = new NativeMenuItem("Pause");
         pause.Click += (_, _) =>

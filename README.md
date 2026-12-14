@@ -1,7 +1,7 @@
 # CocoPilot 🐱
 
 Coco wohnt auf deinem Desktop: Sie schaut ab und zu über die Taskleiste, läuft vorbei,
-putzt sich, schläft ein, reagiert auf die Maus, jagt sie ab und zu ein paar Sekunden lang
+putzt sich (gelegentlich auch mit Bein in der Luft), schläft ein, reagiert auf die Maus, jagt sie ab und zu ein paar Sekunden lang
 und spielt mit einem Wollknäuel. Was sie tut, hängt von der Tageszeit ab.
 
 ## Installieren
@@ -92,7 +92,7 @@ dotnet run -- --scale 4       # größer (Standard: 3)
 dotnet run -- --taskbar 48    # Höhe der Taskleiste in Pixeln, falls sie nicht erkannt wird
 dotnet run -- --debug         # protokolliert Szenen, Bildschirmdaten und Maus-Ereignisse auf der Konsole
 dotnet run -- --pause 20-40   # Pause zwischen zwei Auftritten in Minuten (Standard: 10-25)
-dotnet run -- --no-chase      # Coco jagt die Maus nie
+dotnet run -- --no-chase      # Coco jagt die Maus nicht von selbst (für diesen Start)
 dotnet run -- --tageszeit nacht   # Tageszeit erzwingen: morgen, tag, abend, nacht
 dotnet run -- --szene wolle   # erste Szene festlegen: vorbeischauen, besuch, nickerchen, maus, wolle
 ```
@@ -113,7 +113,7 @@ Den Ordner öffnen (`code .`). Die Erweiterung **C# Dev Kit** wird vorgeschlagen
 | Maus in ihrer Nähe bewegen | manchmal jagt sie sie kurz (4–10 s), springt bei Nähe |
 | Wollknäuel greifen und werfen | Coco rennt hinterher und schubst es weiter; solange du es hältst, schaut sie gebannt zu |
 | Rechtsklick | Menü: Nickerchen, Wollknäuel werfen, Ab nach Hause, Beenden |
-| Tray-Icon | Vorbeischauen, Besuch, Nickerchen, Maus jagen, Wollknäuel werfen, Pause, Beenden |
+| Tray-Icon | Vorbeischauen, Besuch, Nickerchen, Maus jagen, Wollknäuel werfen, „Maus von selbst jagen“ (ein/aus), Pause, Beenden |
 
 ### Tageszeit
 
@@ -126,6 +126,10 @@ Den Ordner öffnen (`code .`). Die Erweiterung **C# Dev Kit** wird vorgeschlagen
 
 Mausjagd und Wollknäuel teilen sich eine Pause: Von selbst wird höchstens alle 8 Minuten gespielt
 (über das Menü jederzeit).
+
+Ob Coco die Maus von selbst jagt, schaltest du im Tray-Menü mit **„Maus von selbst jagen“** ein und aus.
+Die Einstellung bleibt nach einem Neustart erhalten (`~/.config/CocoPilot/settings.txt`, unter Windows
+`%APPDATA%\CocoPilot\settings.txt`). „Maus jagen“ im Menü funktioniert immer.
 
 ## Als fertiges Programm veröffentlichen
 
@@ -186,6 +190,7 @@ Die `.csproj` explizit angeben, sonst nimmt `dotnet publish` die `.slnx`, und `-
 |---|---|
 | `SpriteAtlas.cs` | lädt `Assets/coco_atlas.png` + `.json` (Frames und Zeiten) |
 | `AnimationPlayer.cs` | spielt Animationen; Basis-Spur + Overlay (Schnurren, Miau) |
+| `Settings.cs` | Menü-Einstellungen, die einen Neustart überleben (Mausjagd ein/aus) |
 | `CatBrain.cs` | Szenen (Vorbeischauen, Besuch, Nickerchen, Mausjagd, Wollknäuel) und Maus-Reaktionen |
 | `DayTime.cs` | Tageszeiten (Morgen, Tag, Abend, Nacht) |
 | `PointerTracker.cs` | globale Mausposition (Windows: GetCursorPos, macOS: CoreGraphics, Linux: XQueryPointer / KWin) |
